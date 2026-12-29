@@ -6,6 +6,7 @@
         private System.Windows.Forms.Panel headerPanel;
         private System.Windows.Forms.Label titleLabel;
         private System.Windows.Forms.Label subtitleLabel;
+        private System.Windows.Forms.Label serviceStatusLabel;
         private System.Windows.Forms.Button applyButton;
         private System.Windows.Forms.Button stopButton;
         private System.Windows.Forms.TabControl mainTabControl;
@@ -75,6 +76,7 @@
             this.headerPanel = new System.Windows.Forms.Panel();
             this.titleLabel = new System.Windows.Forms.Label();
             this.subtitleLabel = new System.Windows.Forms.Label();
+            this.serviceStatusLabel = new System.Windows.Forms.Label();
             this.applyButton = new System.Windows.Forms.Button();
             this.stopButton = new System.Windows.Forms.Button();
             this.mainTabControl = new System.Windows.Forms.TabControl();
@@ -150,6 +152,7 @@
             this.headerPanel.BackColor = System.Drawing.Color.FromArgb(24, 39, 58);
             this.headerPanel.Controls.Add(this.titleLabel);
             this.headerPanel.Controls.Add(this.subtitleLabel);
+            this.headerPanel.Controls.Add(this.serviceStatusLabel);
             this.headerPanel.Controls.Add(this.applyButton);
             this.headerPanel.Controls.Add(this.stopButton);
             this.headerPanel.Dock = System.Windows.Forms.DockStyle.Top;
@@ -180,34 +183,48 @@
             this.subtitleLabel.TabIndex = 1;
             this.subtitleLabel.Text = "TCP 连接诱捕 · 来源追踪 · Windows 防火墙联动";
             //
+            // serviceStatusLabel
+            //
+            this.serviceStatusLabel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.serviceStatusLabel.BackColor = System.Drawing.Color.FromArgb(90, 105, 120);
+            this.serviceStatusLabel.Font = new System.Drawing.Font("Microsoft YaHei UI", 10F, System.Drawing.FontStyle.Bold);
+            this.serviceStatusLabel.ForeColor = System.Drawing.Color.White;
+            this.serviceStatusLabel.Location = new System.Drawing.Point(620, 24);
+            this.serviceStatusLabel.Name = "serviceStatusLabel";
+            this.serviceStatusLabel.Size = new System.Drawing.Size(170, 32);
+            this.serviceStatusLabel.TabIndex = 2;
+            this.serviceStatusLabel.Text = "● 状态检测中";
+            this.serviceStatusLabel.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            //
             // applyButton
             //
             this.applyButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.applyButton.BackColor = System.Drawing.Color.FromArgb(37, 141, 113);
+            this.applyButton.BackColor = System.Drawing.Color.FromArgb(39, 137, 88);
             this.applyButton.FlatAppearance.BorderSize = 0;
             this.applyButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.applyButton.Font = new System.Drawing.Font("Microsoft YaHei UI", 9F, System.Drawing.FontStyle.Bold);
             this.applyButton.ForeColor = System.Drawing.Color.White;
-            this.applyButton.Location = new System.Drawing.Point(820, 22);
+            this.applyButton.Location = new System.Drawing.Point(800, 22);
             this.applyButton.Name = "applyButton";
-            this.applyButton.Size = new System.Drawing.Size(150, 36);
-            this.applyButton.TabIndex = 2;
-            this.applyButton.Text = "保存并启动";
+            this.applyButton.Size = new System.Drawing.Size(160, 36);
+            this.applyButton.TabIndex = 3;
+            this.applyButton.Text = "启动监听";
             this.applyButton.UseVisualStyleBackColor = false;
             this.applyButton.Click += new System.EventHandler(this.ApplyButton_Click);
             //
             // stopButton
             //
             this.stopButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.stopButton.BackColor = System.Drawing.Color.FromArgb(66, 83, 102);
+            this.stopButton.BackColor = System.Drawing.Color.FromArgb(196, 72, 67);
+            this.stopButton.Enabled = false;
             this.stopButton.FlatAppearance.BorderSize = 0;
             this.stopButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.stopButton.Font = new System.Drawing.Font("Microsoft YaHei UI", 9F);
+            this.stopButton.Font = new System.Drawing.Font("Microsoft YaHei UI", 9F, System.Drawing.FontStyle.Bold);
             this.stopButton.ForeColor = System.Drawing.Color.White;
-            this.stopButton.Location = new System.Drawing.Point(980, 22);
+            this.stopButton.Location = new System.Drawing.Point(970, 22);
             this.stopButton.Name = "stopButton";
-            this.stopButton.Size = new System.Drawing.Size(100, 36);
-            this.stopButton.TabIndex = 3;
+            this.stopButton.Size = new System.Drawing.Size(110, 36);
+            this.stopButton.TabIndex = 4;
             this.stopButton.Text = "停止监听";
             this.stopButton.UseVisualStyleBackColor = false;
             this.stopButton.Click += new System.EventHandler(this.StopButton_Click);
@@ -269,6 +286,8 @@
             this.portsGrid.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.portsGrid.Size = new System.Drawing.Size(1068, 510);
             this.portsGrid.TabIndex = 1;
+            this.portsGrid.CellValueChanged += new System.Windows.Forms.DataGridViewCellEventHandler(this.PortsGrid_CellValueChanged);
+            this.portsGrid.CurrentCellDirtyStateChanged += new System.EventHandler(this.PortsGrid_CurrentCellDirtyStateChanged);
             this.enabledGridColumn.FillWeight = 40F;
             this.enabledGridColumn.HeaderText = "启用";
             this.enabledGridColumn.Name = "Enabled";

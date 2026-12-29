@@ -21,6 +21,7 @@ namespace WindowsHoneypot
         private const int LastSeenColumn = 6;
         private readonly HoneypotEngine _engine;
         private bool _realFirewallConfirmed;
+        private bool _hasStartedListening;
 
         public MainForm()
         {
@@ -32,6 +33,7 @@ namespace WindowsHoneypot
             _engine.BlockedChanged += RefreshBlockedAddresses;
             LoadConfiguration(_engine.Configuration);
             RefreshPortStatuses();
+            UpdateActionButtons();
             RefreshBlockedAddresses();
             RefreshLogs();
             UpdateSecurityStatus();
@@ -52,6 +54,8 @@ namespace WindowsHoneypot
                     ShowError("自动启动监听失败", exception);
                 }
             }
+
+            UpdateActionButtons();
         }
 
         private void ApplyButton_Click(object sender, EventArgs e)
@@ -75,6 +79,7 @@ namespace WindowsHoneypot
                 _engine.ApplyConfiguration(configuration, true);
                 LoadRuntimeConfiguration(_engine.Configuration);
                 UpdateSecurityStatus();
+                UpdateActionButtons();
             }
             catch (Exception exception) when (exception is IOException || exception is InvalidDataException || exception is ArgumentException || exception is InvalidOperationException || exception is UnauthorizedAccessException)
             {
@@ -88,10 +93,27 @@ namespace WindowsHoneypot
             {
                 _engine.StopAll();
                 RefreshPortStatuses();
+                UpdateActionButtons();
             }
             catch (Exception exception)
             {
                 ShowError("停止监听失败", exception);
+            }
+        }
+
+        private void PortsGrid_CurrentCellDirtyStateChanged(object sender, EventArgs e)
+        {
+            if (portsGrid.CurrentCell != null && portsGrid.IsCurrentCellDirty)
+            {
+                portsGrid.CommitEdit(DataGridViewDataErrorContexts.Commit);
+            }
+        }
+
+        private void PortsGrid_CellValueChanged(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0 && e.ColumnIndex == EnabledColumn)
+            {
+                UpdateActionButtons();
             }
         }
 
@@ -115,6 +137,7 @@ namespace WindowsHoneypot
                 "移除端口", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
                 portsGrid.Rows.Remove(row);
+                UpdateActionButtons();
             }
         }
 
@@ -274,6 +297,8 @@ namespace WindowsHoneypot
             {
                 UpdatePortRow(status);
             }
+
+            UpdateActionButtons();
         }
 
         private void OnPortStatusChanged(PortRuntimeInfo status)
@@ -286,6 +311,7 @@ namespace WindowsHoneypot
             }
 
             UpdatePortRow(status);
+            UpdateActionButtons();
         }
 
         private void UpdatePortRow(PortRuntimeInfo status)
@@ -296,12 +322,16 @@ namespace WindowsHoneypot
                 return;
             }
 
-            row.Cells[StatusColumn].Value = GetStateText(status.State) + " · " + status.Message;
+            var stateCell = row.Cells[StatusColumn];
+            stateCell.Value = GetStateText(status.State) + " · " + status.Message;
             row.Cells[ConnectionsColumn].Value = status.ConnectionCount;
             row.Cells[LastSeenColumn].Value = status.LastConnectionUtc.HasValue
                 ? status.LastConnectionUtc.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") : "-";
-            row.Cells[StatusColumn].Style.ForeColor = status.State == PortRuntimeState.Listening ? Color.SeaGreen :
+            stateCell.Style.ForeColor = status.State == PortRuntimeState.Listening ? Color.SeaGreen :
                 status.State == PortRuntimeState.Occupied || status.State == PortRuntimeState.Error ? Color.Firebrick : Color.DimGray;
+            stateCell.Style.BackColor = status.State == PortRuntimeState.Listening ? Color.FromArgb(229, 248, 240) :
+                status.State == PortRuntimeState.Occupied || status.State == PortRuntimeState.Error ? Color.FromArgb(252, 235, 231) :
+                Color.FromArgb(246, 248, 250);
         }
 
         private void RefreshBlockedAddresses()
@@ -362,6 +392,69 @@ namespace WindowsHoneypot
             {
                 logsGrid.Rows.RemoveAt(logsGrid.Rows.Count - 1);
             }
+        }
+
+        private void UpdateActionButtons()
+        {
+            var statuses = _engine.GetPortStatuses().ToList();
+            var listeningCount = statuses.Count(status => status.State == PortRuntimeState.Listening);
+            var hasIssue = statuses.Any(status => status.State == PortRuntimeState.Occupied || status.State == PortRuntimeState.Error);
+            var hasEnabledPort = HasEnabledPortRow();
+            if (listeningCount > 0)
+            {
+                _hasStartedListening = true;
+            }
+
+            if (listeningCount > 0)
+            {
+                applyButton.Text = "⟳ 保存并重启";
+                applyButton.BackColor = Color.FromArgb(37, 141, 113);
+                SetServiceStatus(hasIssue ? "● 部分异常（" + listeningCount + "/" + statuses.Count + "）" :
+                    "● 运行中（" + listeningCount + "/" + statuses.Count + "）",
+                    hasIssue ? Color.FromArgb(201, 126, 40) : Color.FromArgb(39, 137, 88));
+            }
+            else if (hasIssue)
+            {
+                applyButton.Text = "重新启动监听";
+                applyButton.BackColor = Color.FromArgb(201, 126, 40);
+                SetServiceStatus("● 端口占用/异常", Color.FromArgb(196, 72, 67));
+            }
+            else if (hasEnabledPort)
+            {
+                applyButton.Text = "▶ 启动监听";
+                applyButton.BackColor = Color.FromArgb(39, 137, 88);
+                SetServiceStatus(_hasStartedListening ? "● 已停止" : "● 待启动",
+                    _hasStartedListening ? Color.FromArgb(62, 116, 184) : Color.FromArgb(201, 126, 40));
+            }
+            else
+            {
+                applyButton.Text = "保存配置";
+                applyButton.BackColor = Color.FromArgb(62, 116, 184);
+                SetServiceStatus("● 未启用", Color.FromArgb(90, 105, 120));
+            }
+
+            stopButton.Enabled = listeningCount > 0;
+            stopButton.Text = listeningCount > 0 ? "■ 停止监听" : "停止监听";
+            stopButton.BackColor = listeningCount > 0 ? Color.FromArgb(196, 72, 67) : Color.FromArgb(90, 105, 120);
+        }
+
+        private bool HasEnabledPortRow()
+        {
+            foreach (DataGridViewRow row in portsGrid.Rows)
+            {
+                if (Convert.ToBoolean(row.Cells[EnabledColumn].Value ?? false))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private void SetServiceStatus(string text, Color color)
+        {
+            serviceStatusLabel.Text = text;
+            serviceStatusLabel.BackColor = color;
         }
 
         private void UpdateSecurityStatus()
