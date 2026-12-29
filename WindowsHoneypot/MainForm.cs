@@ -26,6 +26,7 @@ namespace WindowsHoneypot
         public MainForm()
         {
             InitializeComponent();
+            ApplyApplicationIcon();
             _engine = new HoneypotEngine(Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "WindowsHoneypot"));
             _engine.PortStatusChanged += OnPortStatusChanged;
@@ -38,6 +39,17 @@ namespace WindowsHoneypot
             RefreshLogs();
             UpdateSecurityStatus();
             dataPathStatusLabel.Text = "数据目录：" + _engine.DataDirectory;
+        }
+
+        private void ApplyApplicationIcon()
+        {
+            using (var stream = typeof(MainForm).Assembly.GetManifestResourceStream("WindowsHoneypot.Assets.app.ico"))
+            {
+                if (stream != null)
+                {
+                    Icon = new Icon(stream);
+                }
+            }
         }
 
         protected override void OnShown(EventArgs e)
