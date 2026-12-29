@@ -41,6 +41,24 @@
         private System.Windows.Forms.ToolStripStatusLabel privilegeStatusLabel;
         private System.Windows.Forms.ToolStripStatusLabel firewallModeLabel;
         private System.Windows.Forms.ToolStripStatusLabel dataPathStatusLabel;
+        private System.Windows.Forms.DataGridViewCheckBoxColumn enabledGridColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn serviceNameGridColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn portGridColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn descriptionGridColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn statusGridColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn connectionsGridColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn lastSeenGridColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn blockedAddressColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn blockedFirstSeenColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn blockedLastSeenColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn blockedLastPortColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn blockedModeColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn logTimeColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn logCategoryColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn logActionColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn logSourceColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn logPortColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn logMessageColumn;
 
         protected override void Dispose(bool disposing)
         {
@@ -92,6 +110,24 @@
             this.privilegeStatusLabel = new System.Windows.Forms.ToolStripStatusLabel();
             this.firewallModeLabel = new System.Windows.Forms.ToolStripStatusLabel();
             this.dataPathStatusLabel = new System.Windows.Forms.ToolStripStatusLabel();
+            this.enabledGridColumn = new System.Windows.Forms.DataGridViewCheckBoxColumn();
+            this.serviceNameGridColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.portGridColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.descriptionGridColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.statusGridColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.connectionsGridColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.lastSeenGridColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.blockedAddressColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.blockedFirstSeenColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.blockedLastSeenColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.blockedLastPortColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.blockedModeColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.logTimeColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.logCategoryColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.logActionColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.logSourceColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.logPortColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.logMessageColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.headerPanel.SuspendLayout();
             this.mainTabControl.SuspendLayout();
             this.portsTabPage.SuspendLayout();
@@ -213,13 +249,13 @@
             this.portsGrid.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.portsGrid.ColumnHeadersHeight = 36;
             this.portsGrid.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
-                new System.Windows.Forms.DataGridViewCheckBoxColumn { Name = "Enabled", HeaderText = "启用", FillWeight = 40 },
-                new System.Windows.Forms.DataGridViewTextBoxColumn { Name = "ServiceName", HeaderText = "服务名称", FillWeight = 75 },
-                new System.Windows.Forms.DataGridViewTextBoxColumn { Name = "Port", HeaderText = "TCP 端口", FillWeight = 55 },
-                new System.Windows.Forms.DataGridViewTextBoxColumn { Name = "Description", HeaderText = "说明", FillWeight = 115 },
-                new System.Windows.Forms.DataGridViewTextBoxColumn { Name = "Status", HeaderText = "运行状态", FillWeight = 180, ReadOnly = true },
-                new System.Windows.Forms.DataGridViewTextBoxColumn { Name = "Connections", HeaderText = "连接数", FillWeight = 55, ReadOnly = true },
-                new System.Windows.Forms.DataGridViewTextBoxColumn { Name = "LastSeen", HeaderText = "最近访问", FillWeight = 100, ReadOnly = true }
+                this.enabledGridColumn,
+                this.serviceNameGridColumn,
+                this.portGridColumn,
+                this.descriptionGridColumn,
+                this.statusGridColumn,
+                this.connectionsGridColumn,
+                this.lastSeenGridColumn
             });
             this.portsGrid.Dock = System.Windows.Forms.DockStyle.Fill;
             this.portsGrid.EnableHeadersVisualStyles = false;
@@ -233,6 +269,30 @@
             this.portsGrid.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.portsGrid.Size = new System.Drawing.Size(1068, 510);
             this.portsGrid.TabIndex = 1;
+            this.enabledGridColumn.FillWeight = 40F;
+            this.enabledGridColumn.HeaderText = "启用";
+            this.enabledGridColumn.Name = "Enabled";
+            this.serviceNameGridColumn.FillWeight = 75F;
+            this.serviceNameGridColumn.HeaderText = "服务名称";
+            this.serviceNameGridColumn.Name = "ServiceName";
+            this.portGridColumn.FillWeight = 55F;
+            this.portGridColumn.HeaderText = "TCP 端口";
+            this.portGridColumn.Name = "Port";
+            this.descriptionGridColumn.FillWeight = 115F;
+            this.descriptionGridColumn.HeaderText = "说明";
+            this.descriptionGridColumn.Name = "Description";
+            this.statusGridColumn.FillWeight = 180F;
+            this.statusGridColumn.HeaderText = "运行状态";
+            this.statusGridColumn.Name = "Status";
+            this.statusGridColumn.ReadOnly = true;
+            this.connectionsGridColumn.FillWeight = 55F;
+            this.connectionsGridColumn.HeaderText = "连接数";
+            this.connectionsGridColumn.Name = "Connections";
+            this.connectionsGridColumn.ReadOnly = true;
+            this.lastSeenGridColumn.FillWeight = 100F;
+            this.lastSeenGridColumn.HeaderText = "最近访问";
+            this.lastSeenGridColumn.Name = "LastSeen";
+            this.lastSeenGridColumn.ReadOnly = true;
             //
             // portsToolbar
             //
@@ -308,11 +368,11 @@
             this.blockedGrid.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.blockedGrid.ColumnHeadersHeight = 36;
             this.blockedGrid.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
-                new System.Windows.Forms.DataGridViewTextBoxColumn { Name = "Address", HeaderText = "来源 IP", FillWeight = 110 },
-                new System.Windows.Forms.DataGridViewTextBoxColumn { Name = "FirstSeen", HeaderText = "首次封禁", FillWeight = 110 },
-                new System.Windows.Forms.DataGridViewTextBoxColumn { Name = "LastSeen", HeaderText = "最近访问", FillWeight = 110 },
-                new System.Windows.Forms.DataGridViewTextBoxColumn { Name = "LastPort", HeaderText = "最近端口", FillWeight = 65 },
-                new System.Windows.Forms.DataGridViewTextBoxColumn { Name = "Mode", HeaderText = "规则模式", FillWeight = 70 }
+                this.blockedAddressColumn,
+                this.blockedFirstSeenColumn,
+                this.blockedLastSeenColumn,
+                this.blockedLastPortColumn,
+                this.blockedModeColumn
             });
             this.blockedGrid.Dock = System.Windows.Forms.DockStyle.Fill;
             this.blockedGrid.EnableHeadersVisualStyles = false;
@@ -326,6 +386,21 @@
             this.blockedGrid.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.blockedGrid.Size = new System.Drawing.Size(1068, 510);
             this.blockedGrid.TabIndex = 1;
+            this.blockedAddressColumn.FillWeight = 110F;
+            this.blockedAddressColumn.HeaderText = "来源 IP";
+            this.blockedAddressColumn.Name = "Address";
+            this.blockedFirstSeenColumn.FillWeight = 110F;
+            this.blockedFirstSeenColumn.HeaderText = "首次封禁";
+            this.blockedFirstSeenColumn.Name = "FirstSeen";
+            this.blockedLastSeenColumn.FillWeight = 110F;
+            this.blockedLastSeenColumn.HeaderText = "最近访问";
+            this.blockedLastSeenColumn.Name = "BlockedLastSeen";
+            this.blockedLastPortColumn.FillWeight = 65F;
+            this.blockedLastPortColumn.HeaderText = "最近端口";
+            this.blockedLastPortColumn.Name = "LastPort";
+            this.blockedModeColumn.FillWeight = 70F;
+            this.blockedModeColumn.HeaderText = "规则模式";
+            this.blockedModeColumn.Name = "Mode";
             //
             // blockedToolbar
             //
@@ -355,7 +430,7 @@
             this.refreshBlockedButton.TabIndex = 1;
             this.refreshBlockedButton.Text = "刷新";
             this.refreshBlockedButton.UseVisualStyleBackColor = true;
-            this.refreshBlockedButton.Click += new System.EventHandler((sender, args) => this.RefreshBlockedAddresses());
+            this.refreshBlockedButton.Click += new System.EventHandler(this.RefreshBlockedButton_Click);
             //
             // logsTabPage
             //
@@ -378,12 +453,12 @@
             this.logsGrid.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.logsGrid.ColumnHeadersHeight = 36;
             this.logsGrid.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
-                new System.Windows.Forms.DataGridViewTextBoxColumn { Name = "Time", HeaderText = "时间", FillWeight = 105 },
-                new System.Windows.Forms.DataGridViewTextBoxColumn { Name = "Category", HeaderText = "类别", FillWeight = 50 },
-                new System.Windows.Forms.DataGridViewTextBoxColumn { Name = "Action", HeaderText = "动作", FillWeight = 80 },
-                new System.Windows.Forms.DataGridViewTextBoxColumn { Name = "Source", HeaderText = "来源 IP", FillWeight = 85 },
-                new System.Windows.Forms.DataGridViewTextBoxColumn { Name = "SourcePort", HeaderText = "端口", FillWeight = 45 },
-                new System.Windows.Forms.DataGridViewTextBoxColumn { Name = "Message", HeaderText = "详细信息", FillWeight = 190 }
+                this.logTimeColumn,
+                this.logCategoryColumn,
+                this.logActionColumn,
+                this.logSourceColumn,
+                this.logPortColumn,
+                this.logMessageColumn
             });
             this.logsGrid.Dock = System.Windows.Forms.DockStyle.Fill;
             this.logsGrid.EnableHeadersVisualStyles = false;
@@ -396,6 +471,24 @@
             this.logsGrid.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.logsGrid.Size = new System.Drawing.Size(1068, 510);
             this.logsGrid.TabIndex = 1;
+            this.logTimeColumn.FillWeight = 105F;
+            this.logTimeColumn.HeaderText = "时间";
+            this.logTimeColumn.Name = "Time";
+            this.logCategoryColumn.FillWeight = 50F;
+            this.logCategoryColumn.HeaderText = "类别";
+            this.logCategoryColumn.Name = "Category";
+            this.logActionColumn.FillWeight = 80F;
+            this.logActionColumn.HeaderText = "动作";
+            this.logActionColumn.Name = "Action";
+            this.logSourceColumn.FillWeight = 85F;
+            this.logSourceColumn.HeaderText = "来源 IP";
+            this.logSourceColumn.Name = "Source";
+            this.logPortColumn.FillWeight = 45F;
+            this.logPortColumn.HeaderText = "端口";
+            this.logPortColumn.Name = "SourcePort";
+            this.logMessageColumn.FillWeight = 190F;
+            this.logMessageColumn.HeaderText = "详细信息";
+            this.logMessageColumn.Name = "Message";
             //
             // logsToolbar
             //

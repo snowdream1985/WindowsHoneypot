@@ -177,6 +177,11 @@ namespace WindowsHoneypot
             }
         }
 
+        private void RefreshBlockedButton_Click(object sender, EventArgs e)
+        {
+            RefreshBlockedAddresses();
+        }
+
         private void RefreshLogsButton_Click(object sender, EventArgs e)
         {
             RefreshLogs();
