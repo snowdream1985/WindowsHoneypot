@@ -10,12 +10,20 @@ namespace WindowsHoneypot.Tests
     public sealed class ConfigurationAndProtectionTests
     {
         [Fact]
-        public void DefaultsContainRequiredPorts()
+        public void DefaultsContainAllCommonPorts()
         {
             var configuration = HoneypotConfiguration.CreateDefault();
+            var expectedPorts = new[]
+            {
+                21, 22, 23, 25, 53, 80, 110, 135, 139, 143, 389, 443, 445, 465, 636, 993, 995,
+                1433, 1521, 2049, 2181, 2375, 3306, 3389, 5432, 5672, 5900, 6379, 6443, 8080,
+                9200, 11211, 15672, 27017
+            };
 
-            Assert.Equal(new[] { 21, 22, 3306, 8080 }, configuration.Ports.Select(port => port.Port).OrderBy(port => port));
+            Assert.Equal(expectedPorts, configuration.Ports.Select(port => port.Port).OrderBy(port => port));
+            Assert.Equal(expectedPorts.Length, configuration.Ports.Select(port => port.Id).Distinct().Count());
             Assert.All(configuration.Ports, port => Assert.True(port.Enabled));
+            ConfigurationService.Validate(configuration);
             Assert.False(configuration.AutoStart);
         }
 
