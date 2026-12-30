@@ -20,13 +20,19 @@ namespace WindowsHoneypot
         private const int ConnectionsColumn = 5;
         private const int LastSeenColumn = 6;
         private readonly HoneypotEngine _engine;
+        private NotifyIcon _trayIcon;
+        private ContextMenuStrip _trayMenu;
+        private Icon _trayIconImage;
         private bool _realFirewallConfirmed;
         private bool _hasStartedListening;
+        private bool _allowExit;
+        private bool _trayHintShown;
 
         public MainForm()
         {
             InitializeComponent();
             ApplyApplicationIcon();
+            InitializeTrayIcon();
             _engine = new HoneypotEngine(Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "WindowsHoneypot"));
             _engine.PortStatusChanged += OnPortStatusChanged;
@@ -43,13 +49,38 @@ namespace WindowsHoneypot
 
         private void ApplyApplicationIcon()
         {
+            Icon = LoadApplicationIcon();
+        }
+
+        private static Icon LoadApplicationIcon()
+        {
             using (var stream = typeof(MainForm).Assembly.GetManifestResourceStream("WindowsHoneypot.Assets.app.ico"))
             {
-                if (stream != null)
-                {
-                    Icon = new Icon(stream);
-                }
+                return stream == null ? (Icon)SystemIcons.Application.Clone() : new Icon(stream);
             }
+        }
+
+        private void InitializeTrayIcon()
+        {
+            var showItem = new ToolStripMenuItem("显示主界面");
+            showItem.Click += ShowMainWindow_Click;
+            var exitItem = new ToolStripMenuItem("退出");
+            exitItem.ForeColor = Color.FromArgb(180, 60, 55);
+            exitItem.Click += ExitApplication_Click;
+            _trayMenu = new ContextMenuStrip();
+            _trayMenu.Items.Add(showItem);
+            _trayMenu.Items.Add(new ToolStripSeparator());
+            _trayMenu.Items.Add(exitItem);
+
+            _trayIconImage = LoadApplicationIcon();
+            _trayIcon = new NotifyIcon
+            {
+                Icon = _trayIconImage,
+                Text = "Windows Honeypot",
+                ContextMenuStrip = _trayMenu,
+                Visible = false
+            };
+            _trayIcon.MouseClick += TrayIcon_MouseClick;
         }
 
         protected override void OnShown(EventArgs e)
@@ -68,6 +99,64 @@ namespace WindowsHoneypot
             }
 
             UpdateActionButtons();
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            if (!_allowExit && e.CloseReason == CloseReason.UserClosing)
+            {
+                e.Cancel = true;
+                base.OnFormClosing(e);
+                HideToTray();
+                return;
+            }
+
+            base.OnFormClosing(e);
+        }
+
+        private void HideToTray()
+        {
+            Hide();
+            _trayIcon.Visible = true;
+            if (!_trayHintShown)
+            {
+                _trayHintShown = true;
+                _trayIcon.ShowBalloonTip(3000, "Windows Honeypot",
+                    "程序已最小化到系统托盘，监听继续运行。左键单击查看界面，右键可退出。", ToolTipIcon.Info);
+            }
+        }
+
+        private void TrayIcon_MouseClick(object sender, MouseEventArgs e)
+        {
+            if (e.Button == MouseButtons.Left)
+            {
+                RestoreMainWindow();
+            }
+        }
+
+        private void ShowMainWindow_Click(object sender, EventArgs e)
+        {
+            RestoreMainWindow();
+        }
+
+        private void RestoreMainWindow()
+        {
+            _trayIcon.Visible = false;
+            Show();
+            if (WindowState == FormWindowState.Minimized)
+            {
+                WindowState = FormWindowState.Normal;
+            }
+
+            Activate();
+            BringToFront();
+        }
+
+        private void ExitApplication_Click(object sender, EventArgs e)
+        {
+            _allowExit = true;
+            _trayIcon.Visible = false;
+            Close();
         }
 
         private void ApplyButton_Click(object sender, EventArgs e)
@@ -247,6 +336,22 @@ namespace WindowsHoneypot
         private void MainForm_FormClosed(object sender, FormClosedEventArgs e)
         {
             _engine.Dispose();
+            if (_trayIcon != null)
+            {
+                _trayIcon.Visible = false;
+                _trayIcon.MouseClick -= TrayIcon_MouseClick;
+                _trayIcon.Dispose();
+            }
+
+            if (_trayMenu != null)
+            {
+                _trayMenu.Dispose();
+            }
+
+            if (_trayIconImage != null)
+            {
+                _trayIconImage.Dispose();
+            }
         }
 
         private HoneypotConfiguration ReadConfiguration()
@@ -467,6 +572,11 @@ namespace WindowsHoneypot
         {
             serviceStatusLabel.Text = text;
             serviceStatusLabel.BackColor = color;
+            if (_trayIcon != null)
+            {
+                var trayText = "Windows Honeypot · " + text.Replace("● ", string.Empty).Trim();
+                _trayIcon.Text = trayText.Length > 63 ? trayText.Substring(0, 63) : trayText;
+            }
         }
 
         private void UpdateSecurityStatus()
